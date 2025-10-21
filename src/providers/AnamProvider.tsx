@@ -22,7 +22,7 @@ type AnamClientContextType = {
   ) => void;
   audioDeviceId: string | undefined;
   setAudioDeviceId: (deviceId: string) => void;
-  startChat: (sessionToken: string, options: AnamClientOptions) => void;
+  startChat: (sessionToken: string, options?: AnamClientOptions) => void;
   stopChat: () => void;
   anamClient: AnamClient | null;
 };
@@ -45,7 +45,7 @@ export function AnamClientProvider({ children }: AnamClientProviderProps) {
   );
 
   const startChat = useCallback(
-    async (sessionToken: string, options: AnamClientOptions) => {
+    async (sessionToken: string, options?: AnamClientOptions) => {
       if (!sessionToken) {
         throw new Error('No session token provided');
       }

@@ -1,0 +1,25 @@
+{
+  "name": "anam-gateway-server",
+  "version": "1.0.0",
+  "description": "API Gateway server for Anam AI SDK",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "anam",
+    "gateway",
+    "api-gateway",
+    "websocket"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "node-fetch": "^3.3.2",
+    "ws": "^8.18.0"
+  }
+}

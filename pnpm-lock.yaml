@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@anam-ai/js-sdk':
-        specifier: ^4.0.0
-        version: 4.0.0
+        specifier: 4.2.0
+        version: 4.2.0
       next:
         specifier: 15.5.5
         version: 15.5.5(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -55,8 +55,8 @@ packages:
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
 
-  '@anam-ai/js-sdk@4.0.0':
-    resolution: {integrity: sha512-W5wkF2TDS24wvwmf0cyLAmf7BrRBSLveBKzwn2OHDfK4MzZ9YVLSwsAcebz+elx1NmndGF1kkKD6CWNjGejRsQ==}
+  '@anam-ai/js-sdk@4.2.0':
+    resolution: {integrity: sha512-f+XPgkXyOaniM4dar7DFU2D9ffBFrf9X7zDS5rfJ9dA2Msg+SpOJyNRIbqgd6POiC7GZR8mUqO4EYYSUbmE+zw==}
 
   '@emnapi/core@1.5.0':
     resolution: {integrity: sha512-sbP8GzB1WDzacS8fgNPpHlp6C9VZe+SJP3F90W9rLemaQj2PzIuTEl1qDOYQf58YIpyjViI24y9aPWCjEzY2cg==}
@@ -1802,7 +1802,7 @@ snapshots:
 
   '@alloc/quick-lru@5.2.0': {}
 
-  '@anam-ai/js-sdk@4.0.0':
+  '@anam-ai/js-sdk@4.2.0':
     dependencies:
       buffer: 6.0.3
 

@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anam AI SDK - API Gateway Example
 
-## Getting Started
+This example demonstrates how to route Anam AI SDK traffic through your own API Gateway server.
 
-First, run the development server:
+## Project Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+anam-gateway-example/
+├── gateway-server/
+│   ├── server.js           # Gateway server (HTTP + WebSocket)
+│   └── package.json
+├── src/
+│   ├── app/
+│   │   ├── api/session-token/  # Secure session token generation
+│   │   └── page.tsx
+│   └── components/
+│       └── AnamPlayer.tsx      # SDK integration with gateway config
+└── .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What This Demonstrates
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This example shows how to configure the Anam SDK to route all HTTP and WebSocket requests through an intermediary gateway server instead of connecting directly to Anam's infrastructure. This is useful for:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Adding custom authentication or authorization
+- Logging and monitoring API calls
+- Rate limiting or request filtering
+- Complying with security policies requiring backend-only external API access
 
-## Learn More
+## Quick Start
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Install Dependencies
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Install frontend dependencies
+pnpm i
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Install gateway server dependencies
+cd gateway-server
+pnpm i
+cd ..
+```
 
-## Deploy on Vercel
+### 2. Configure Environment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Create `.env.local` in the root directory:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+ANAM_API_KEY=your_api_key_here
+NEXT_PUBLIC_ENABLE_GATEWAY=true
+NEXT_PUBLIC_GATEWAY_URL=http://localhost:3001
+```
+
+### 3. Start Both Servers
+
+```bash
+# Terminal 1 - Start gateway server
+cd gateway-server
+npm start
+
+# Terminal 2 - Start frontend
+npm run dev
+```
+
+### 4. Open Browser
+
+Navigate to `http://localhost:3000` and start a chat session.
+
+## How It Works 
+
+### SDK Configuration
+
+The Anam SDK accepts custom gateway configuration which can be passed in when creating the Anam client:
+
+```typescript
+const clientOptions = {
+  api: {
+    apiGateway: {
+      enabled: true,
+      baseUrl: 'http://localhost:3001',
+      wsPath: '/ws'
+    }
+  }
+};
+
+await startChat(sessionToken, clientOptions);
+```
+
+The SDK will route all http and websocket requests through your gateway server instead of connecting directly to Anam.
+
+**Note:** WebRTC traffic still connects using a direct peer-to-peer connection. This is a core part of the WebRTC protocol and it's optimised to find the best path.
+
+## How the Gateway Works
+
+The gateway server handles two types of requests:
+
+### HTTP Requests
+
+The SDK sends the complete target URL via the `X-Anam-Target-Url` header. The gateway extracts this header and forwards the request to the target.
+
+```
+Client → Gateway → Anam API (or Engine) → Gateway → Client
+```
+
+### WebSocket Requests
+
+The SDK includes the complete target WebSocket URL as a `target_url` query parameter. The gateway:
+
+1. Extracts the `target_url` parameter
+2. Establishes a connection to the target before accepting the client connection
+3. Forwards messages bidirectionally between client and target
+4. Converts messages to text frames for proper signaling
+
+```
+Client WebSocket → Gateway WebSocket → Target WebSocket
+```
+
+In this example we've made the gateway using a simple express server. However the same result could be achieved using any preferred framework that is capable of proxying http and websocket traffic using dynamic tartget urls (the target urls change and are unique to each session). This could include nginx, traefik, HAProxy, etc.
+

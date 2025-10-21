@@ -1,6 +1,7 @@
 'use client';
 
 import { useAnamClient } from '@/hooks/useAnamClient';
+import { AnamClientOptions } from '@anam-ai/js-sdk';
 import { useState } from 'react';
 
 export const AnamPlayer = () => {
@@ -25,8 +26,26 @@ export const AnamPlayer = () => {
 
       const { sessionToken } = await response.json();
 
-      // Start chat with the session token
-      await startChat(sessionToken, {});
+      // Check if proxy is enabled from environment variable
+      const enableProxy = process.env.NEXT_PUBLIC_ENABLE_GATEWAY === 'true';
+
+      // Prepare options with proxy configuration if enabled
+      const clientOptions: AnamClientOptions = {};
+
+      if (enableProxy) {
+        const proxyUrl = process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:3001';
+
+        clientOptions.api = {
+          apiGateway: {
+            enabled: true,
+            baseUrl: proxyUrl,
+            wsPath: '/ws',
+          }
+        };
+      }
+
+      // Start chat with the session token and optional proxy configuration
+      await startChat(sessionToken, clientOptions);
     } catch (err) {
       console.error('Error starting chat:', err);
       setError(err instanceof Error ? err.message : 'Failed to start chat');
